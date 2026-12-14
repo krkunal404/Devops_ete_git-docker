@@ -1,20 +1,6 @@
 const path = require('path');
 const express = require('express');
-const // Serve React frontend static build in production
-const publicDir = path.join(__dirname, 'public');
-app.use(express.static(publicDir));
-app.get('*', (req, res) => {
-  res.sendFile(path.join(publicDir, 'index.html'));
-});
-
-mongoose = require('// Serve React frontend static build in production
-const publicDir = path.join(__dirname, 'public');
-app.use(express.static(publicDir));
-app.get('*', (req, res) => {
-  res.sendFile(path.join(publicDir, 'index.html'));
-});
-
-mongoose');
+const mongoose = require('mongoose');
 const cors = require('cors');
 const Todo = require('./models/Todo');
 
@@ -27,14 +13,7 @@ app.use(express.json());
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
-  const dbState = // Serve React frontend static build in production
-const publicDir = path.join(__dirname, 'public');
-app.use(express.static(publicDir));
-app.get('*', (req, res) => {
-  res.sendFile(path.join(publicDir, 'index.html'));
-});
-
-mongoose.connection.readyState === 1 ? 'connected' : 'disconnected';
+  const dbState = mongoose.connection.readyState === 1 ? 'connected' : 'disconnected';
   res.json({ status: 'ok', database: dbState });
 });
 
@@ -107,15 +86,26 @@ app.get('*', (req, res) => {
   res.sendFile(path.join(publicDir, 'index.html'));
 });
 
-mongoose
-  .connect(MONGO_URI)
-  .then(() => {
+async function startServer() {
+  try {
+    let mongoUri = MONGO_URI;
+
+    if (process.env.USE_MEMORY_DB === 'true') {
+      const { MongoMemoryServer } = require('mongodb-memory-server');
+      const mongod = await MongoMemoryServer.create();
+      mongoUri = mongod.getUri();
+      console.log('Started in-memory MongoDB for local testing');
+    }
+
+    await mongoose.connect(mongoUri);
     console.log('Connected to MongoDB');
     app.listen(PORT, '0.0.0.0', () => {
       console.log(`Server running on http://0.0.0.0:${PORT}`);
     });
-  })
-  .catch((err) => {
+  } catch (err) {
     console.error('MongoDB connection error:', err);
     process.exit(1);
-  });
+  }
+}
+
+startServer();
