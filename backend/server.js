@@ -1,5 +1,20 @@
+const path = require('path');
 const express = require('express');
-const mongoose = require('mongoose');
+const // Serve React frontend static build in production
+const publicDir = path.join(__dirname, 'public');
+app.use(express.static(publicDir));
+app.get('*', (req, res) => {
+  res.sendFile(path.join(publicDir, 'index.html'));
+});
+
+mongoose = require('// Serve React frontend static build in production
+const publicDir = path.join(__dirname, 'public');
+app.use(express.static(publicDir));
+app.get('*', (req, res) => {
+  res.sendFile(path.join(publicDir, 'index.html'));
+});
+
+mongoose');
 const cors = require('cors');
 const Todo = require('./models/Todo');
 
@@ -12,7 +27,14 @@ app.use(express.json());
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
-  const dbState = mongoose.connection.readyState === 1 ? 'connected' : 'disconnected';
+  const dbState = // Serve React frontend static build in production
+const publicDir = path.join(__dirname, 'public');
+app.use(express.static(publicDir));
+app.get('*', (req, res) => {
+  res.sendFile(path.join(publicDir, 'index.html'));
+});
+
+mongoose.connection.readyState === 1 ? 'connected' : 'disconnected';
   res.json({ status: 'ok', database: dbState });
 });
 
@@ -76,6 +98,13 @@ app.delete('/api/todos/:id', async (req, res) => {
   } catch (err) {
     res.status(400).json({ error: 'Invalid todo ID' });
   }
+});
+
+// Serve React frontend static build in production
+const publicDir = path.join(__dirname, 'public');
+app.use(express.static(publicDir));
+app.get('*', (req, res) => {
+  res.sendFile(path.join(publicDir, 'index.html'));
 });
 
 mongoose
