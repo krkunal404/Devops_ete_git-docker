@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 export default function App() {
   const [todos, setTodos] = useState([]);
   const [title, setTitle] = useState('');
+  const [filter, setFilter] = useState('all');
+  const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -72,6 +74,13 @@ export default function App() {
     }
   };
 
+  const filteredTodos = todos.filter((todo) => {
+    const matchesFilter =
+      filter === 'active' ? !todo.completed : filter === 'completed' ? todo.completed : true;
+    const matchesSearch = todo.title.toLowerCase().includes(search.trim().toLowerCase());
+    return matchesFilter && matchesSearch;
+  });
+
   return (
     <main className="app-shell">
       <section className="todo-card">
@@ -91,13 +100,37 @@ export default function App() {
           </button>
         </form>
 
+        <div className="toolbar">
+          <div className="filter-bar" role="tablist" aria-label="Filter tasks">
+            {['all', 'active', 'completed'].map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                role="tab"
+                aria-selected={filter === tab}
+                className={filter === tab ? 'filter-btn active' : 'filter-btn'}
+                onClick={() => setFilter(tab)}
+              >
+                {tab.charAt(0).toUpperCase() + tab.slice(1)}
+              </button>
+            ))}
+          </div>
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search..."
+            aria-label="Search tasks"
+          />
+        </div>
+
         {error && <div className="error-banner">{error}</div>}
 
         {loading ? (
           <p>Loading tasks...</p>
         ) : (
           <ul className="todo-list">
-            {todos.map((todo) => (
+            {filteredTodos.map((todo) => (
               <li key={todo._id} className={todo.completed ? 'todo-item done' : 'todo-item'}>
                 <label>
                   <input
