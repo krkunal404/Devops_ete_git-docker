@@ -7,6 +7,8 @@ export default function App() {
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [editingId, setEditingId] = useState(null);
+  const [editingTitle, setEditingTitle] = useState('');
 
   const fetchTodos = async () => {
     try {
@@ -72,6 +74,37 @@ export default function App() {
     } catch (err) {
       setError(err.message);
     }
+  };
+
+  const startEditing = (todo) => {
+    setEditingId(todo._id);
+    setEditingTitle(todo.title);
+  };
+
+  const saveEdit = async (todo) => {
+    const trimmed = editingTitle.trim();
+    if (!trimmed || trimmed === todo.title) {
+      setEditingId(null);
+      return;
+    }
+    const res = await fetch(`/api/todos/${todo._id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: trimmed }),
+    });
+    if (res.ok) {
+      const updated = await res.json();
+      setTodos((prev) => prev.map((t) => (t._id === updated._id ? updated : t)));
+    }
+    setEditingId(null);
+  };
+
+  const handleClearCompleted = async () => {
+    const completedTodos = todos.filter((t) => t.completed);
+    await Promise.all(
+      completedTodos.map((t) => fetch(`/api/todos/${t._id}`, { method: 'DELETE' }))
+    );
+    setTodos((prev) => prev.filter((t) => !t.completed));
   };
 
   const filteredTodos = todos.filter((todo) => {
